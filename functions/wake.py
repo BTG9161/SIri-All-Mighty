@@ -34,7 +34,12 @@ class WakeWord():
                 for _, score in predictions.items():
                     if score > 0.8:
                         self.wake_done = True
+                        print("wake being detected")
                         time.sleep(1)
+
+                        while not self.audio_input.wake_queue.empty():
+                            self.audio_input.wake_queue.get_nowait()
+                        
                         break
 
         except Exception as e:
