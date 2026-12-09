@@ -1,4 +1,7 @@
 import time
+
+from queue import Empty
+from threading import Event
 from openwakeword.model import Model
 from functions.InputStream import SoundDevice
 
@@ -16,26 +19,38 @@ class WakeWord():
         self.wake_done = False
         self.wake_received = False
         self.predict = True
+        self.stop_event = Event()
+
+    def start(self):
+        self.stop_event.clear()
+        self.wake_done = False
+        self.wake_received = False
+
+    def stop(self):
+        self.stop_event.set()
 
     def passive_wakeword_detection(self): # This will be in a thread in siriApp        
         try:
-            while True:
+            while not self.stop_event.is_set():
                 if self.wake_received:
                     while not self.audio_input.wake_queue.empty():
                         self.audio_input.wake_queue.get_nowait()
                     
                     self.wake_done = False
                     self.wake_received = False
-
-                audio_frame = self.audio_input.wake_queue.get()
-
+                
+                try:
+                    audio_frame = self.audio_input.wake_queue.get(timeout=0.1)
+                except Empty:
+                    continue
+                
                 predictions = model.predict(audio_frame)
 
                 for _, score in predictions.items():
                     if score > 0.8:
                         self.wake_done = True
                         print("wake being detected")
-                        time.sleep(1)
+                        time.sleep(0.1)
 
                         while not self.audio_input.wake_queue.empty():
                             self.audio_input.wake_queue.get_nowait()

@@ -1,5 +1,13 @@
+# The code in multiline string is for debugging purposes, and it is not used for normal operation.
+# It prints all the active threads and their stack traces when the program exits.
+
 import asyncio
 import subprocess
+"""
+import threading
+import sys
+import traceback
+"""
 from queue import Queue
 from textual import work
 from functions.STT import STT
@@ -20,6 +28,30 @@ input_queue = Queue()
 
 voice_output = False
 voice_convo = False
+
+"""
+def debug_threads():
+    print("\n--- ACTIVE THREADS ---")
+
+    for thread in threading.enumerate():
+        print(
+            f"Name: {thread.name} | "
+            f"Alive: {thread.is_alive()} | "
+            f"Daemon: {thread.daemon}"
+        )
+
+    print("\n--- THREAD STACKS ---")
+
+    frames = sys._current_frames()
+
+    for thread in threading.enumerate():
+        frame = frames.get(thread.ident)
+
+        if frame:
+            print(f"\nThread: {thread.name}")
+            traceback.print_stack(frame)
+"""
+
 
 class Spinner(Static):
     def on_mount(self):
@@ -165,6 +197,7 @@ class Voice_Convo(Button):
             voice_convo = True
             voice_output = True
 
+            wakeword.start()
             self.app.wakeword_worker()
             self.app.voice_convo_worker()
 
@@ -317,10 +350,17 @@ class SiriApp(App):
             yield Voice_Acivation_Button(label="Toggle Voice", id="Voice_Output")
             yield Voice_Convo(label="Voice Convo", id="Voice_Convo")
 
+    def action_quit(self):
+        self.workers.cancel_all()
+        wakeword.stop()
+        audio_input.stop()
+        self.exit()
 
 if __name__ == "__main__":
     try:
         SiriApp().run()
     except Exception as e:
-        print(f"Error: {e}")
-
+        print("Siri shutting down...")
+"""    finally:
+        debug_threads()
+"""
