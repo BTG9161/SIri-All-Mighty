@@ -20,18 +20,22 @@ class Player:
         subprocess.run(["pkill", "mpv"])
         
         query = f"ytsearch1:{SONG}"
-        song = subprocess.check_output([
-            "yt-dlp",
+        song = subprocess.Popen([
+            "yt-dlp", "--quiet",
             "-f", "bestaudio",
-            "-g",
+            "-o", "-",
             query,
-        ])
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL
+        )
 
         self.mpv = subprocess.Popen([    # Like .run(), but is asynchronous and gives more control.
             "mpv",
             "--no-terminal",
-            song
+            "-"
             ],
+            stdin=song.stdout
         )
         
         return f"Now playing: {SONG}"
@@ -62,6 +66,6 @@ if __name__ == "__main__":
     player.play("Eye for an Eye John Wick")
 
     x = input("Press Enter to stop playing the song...")
-    if x == "s":
+    if x == "":
         player.stop()
 

@@ -7,14 +7,14 @@ from tools.read_file import read_file
 from tools.write_file import write_file
 from tools.delete_file import delete_file
 from mcp.server.fastmcp import FastMCP
-from tools.terminal_access import terminal_access
+from tools.terminal_access import TerminalAccess
 
 
 mcp = FastMCP("terminal")
 
 mcp.tool()(delete_file)
 mcp.tool()(write_file)
-mcp.tool()(terminal_access)
+mcp.tool()(TerminalAccess.run_command)
 mcp.tool()(memory)
 mcp.tool()(read_file)
 mcp.tool()(Player.play)

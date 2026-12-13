@@ -1,22 +1,76 @@
+import re
 import subprocess
 
+DANGEROUS = [r'sudo', r'rm\s+-rf', r'chmod\s+777']
 
-def terminal_access(content) -> str:
-    """For executing terminal commands.
-    
-    ARGS:
-        content: The commands for terminal."""
-    try:
-        result = subprocess.run(content,
-                                shell=True,
-                                capture_output=True,
-                                text=True)
-        if result.stderr.strip():
-            return result.stderr.strip() and result.stdout.strip()
+class TerminalAccess:
+    """This class is used for handling DANGEROUS commands."""
+
+    def is_DANGEROUS(self, cmd: str) -> bool:
+        """To check if the command is dangerous.
         
+        ARGS:
+            cmd: The command to check.
+        """
+        
+        return any(re.search(p, cmd) for p in DANGEROUS)
+
+    def popup_approval(self, cmd: str) -> bool:
+        """To show a popup for approval to run a DANGEROUS command.
+        
+        ARGS:
+            cmd: The command to run.
+        """
+        result = subprocess.run([
+            "zenity", "--question",
+            "--title=Siri Approval",
+            f"--text=Run: {cmd}?",
+        ])
+        return result.returncode == 0
+    
+    def popup_password(self) -> str:
+        """To show a popup for password input."""
+        result = subprocess.run(
+            [
+            "zenity", "--question",
+            "--title=SUDO Password",
+            "--text=Enter your SUDO password:",
+            ],
+            capture_output=True,
+            text=True,
+        )
+
+        if result.returncode != 0:
+            return None
         return result.stdout.strip()
-    
-    
-    except Exception as e:
-        return f"{e} occured during executing command."
+
+    def run_command(self, cmd: str) -> str:
+        """To run a command with approval if it is DANGEROUS.
+        
+        ARGS:
+            cmd: The command to run.
+        """
+        if self.is_DANGEROUS(cmd):
+            if not self.popup_approval(cmd):
+                return "Denied"
+
+            if 'sudo' in cmd:
+                pwd = self.popup_password()
+
+                if not pwd:
+                    return "Password cancelled"
+
+                result = subprocess.run(
+                    cmd.split(),
+                    input=pwd,
+                    capture_output=True,
+                    text=True,
+                )
+            else:
+                result = subprocess.run(cmd.split(), capture_output=True, text=True)
+        else:
+            result = subprocess.run(cmd.split(), capture_output=True, text=True)
+
+        if result.returncode == 0:
+            return result.stdout.strip()
 

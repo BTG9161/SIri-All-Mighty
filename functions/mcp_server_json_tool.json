@@ -57,19 +57,24 @@
   {
     "type": "function",
     "function": {
-      "name": "terminal_access",
-      "description": "For executing terminal commands.\n    \n    ARGS:\n        content: The commands for terminal.",
+      "name": "run_command",
+      "description": "To run a command with approval if it is DANGEROUS.\n        \n        ARGS:\n            cmd: The command to run.\n        ",
       "parameters": {
         "properties": {
-          "content": {
-            "title": "content",
+          "self": {
+            "title": "self",
+            "type": "string"
+          },
+          "cmd": {
+            "title": "Cmd",
             "type": "string"
           }
         },
         "required": [
-          "content"
+          "self",
+          "cmd"
         ],
-        "title": "terminal_accessArguments",
+        "title": "run_commandArguments",
         "type": "object"
       }
     }

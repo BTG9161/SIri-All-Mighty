@@ -4,13 +4,14 @@ from tools.memory import memory
 from tools.read_file import read_file
 from tools.write_file import write_file
 from tools.delete_file import delete_file
-from tools.terminal_access import terminal_access
+from tools.terminal_access import TerminalAccess
 
 player = Player()
+terminal = TerminalAccess()
 
 available_functions={"delete_file": delete_file,
                      "write_file": write_file,
-                     "terminal_access": terminal_access,
+                     "terminal_access": terminal.run_command,
                      "memory": memory,
                      "read_file": read_file,
                      "play": player.play,
