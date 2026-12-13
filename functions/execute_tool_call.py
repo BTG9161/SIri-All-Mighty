@@ -11,7 +11,7 @@ terminal = TerminalAccess()
 
 available_functions={"delete_file": delete_file,
                      "write_file": write_file,
-                     "terminal_access": terminal.run_command,
+                     "run_command": terminal.run_command,
                      "memory": memory,
                      "read_file": read_file,
                      "play": player.play,

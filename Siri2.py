@@ -61,6 +61,10 @@ class handle_prompt():
                 json.dump(user_messages, f, indent=2)
         
         response = agent_call(user_messages)
+        if response == "APIError":
+            self.response = "No response from Server."
+            return
+        
         Response = response.choices[0].message.content
         
         # Check for tool calls

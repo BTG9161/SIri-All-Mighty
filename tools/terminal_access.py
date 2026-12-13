@@ -1,4 +1,5 @@
 import re
+import shlex
 import subprocess
 
 DANGEROUS = [r'sudo', r'rm\s+-rf', r'chmod\s+777']
@@ -12,7 +13,6 @@ class TerminalAccess:
         ARGS:
             cmd: The command to check.
         """
-        
         return any(re.search(p, cmd) for p in DANGEROUS)
 
     def popup_approval(self, cmd: str) -> bool:
@@ -32,7 +32,7 @@ class TerminalAccess:
         """To show a popup for password input."""
         result = subprocess.run(
             [
-            "zenity", "--question",
+            "zenity", "--password",
             "--title=SUDO Password",
             "--text=Enter your SUDO password:",
             ],
@@ -61,8 +61,8 @@ class TerminalAccess:
                     return "Password cancelled"
 
                 result = subprocess.run(
-                    cmd.split(),
-                    input=pwd,
+                    ["sudo", "-S"] + shlex.split(cmd)[1:],
+                    input=pwd + "\n",
                     capture_output=True,
                     text=True,
                 )
@@ -74,3 +74,9 @@ class TerminalAccess:
         if result.returncode == 0:
             return result.stdout.strip()
 
+        return "Error"
+
+if __name__=="__main__":
+    Terminal = TerminalAccess()
+    result = Terminal.run_command("sudo echo hi")
+    print(result)

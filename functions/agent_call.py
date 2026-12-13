@@ -2,7 +2,7 @@ import os
 import time
 from dotenv import load_dotenv
 from functions.tool import tools
-from groq import Groq, RateLimitError
+from groq import Groq, RateLimitError, APIConnectionError
 
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -29,6 +29,9 @@ def agent_call(messages):
             wait = getattr(e, "retry_after", None) or 15
             print(f"Rate Limit Error, retrying in {wait}s (attempt {attempt+1} / {max_attempts})")
             time.sleep(wait)
+
+        except APIConnectionError:
+            return "APIError"
 
 
 def final_call(messages):

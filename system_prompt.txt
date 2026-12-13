@@ -18,5 +18,6 @@ TOOL CALLING:
 - Never call a tool if an error occurs with it, call it only after the user's response.
 
 ADITIONAL INFORMATION:
-    The default working directory is */Siri
+    The default working directory is */Siri.
+    You can run 'sudo' commands in the terminal.
 
