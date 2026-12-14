@@ -3,7 +3,7 @@ import sys
 import json
 
 from tools.sessions import store_session
-from functions.agent_call import agent_call, final_call
+from functions.agent_loop import agent_loop
 from functions.execute_tool_call import execute_tool_call
 from functions.special_prompts import build_system_prompt
 
@@ -60,60 +60,7 @@ class handle_prompt():
         with open(USER_MEMORY_FILE, "w") as f:
                 json.dump(user_messages, f, indent=2)
         
-        response = agent_call(user_messages)
-        if response == "APIError":
-            self.response = "No response from Server."
-            return
-        
-        Response = response.choices[0].message.content
-        
-        # Check for tool calls
-        if response.choices[0].message.tool_calls:
-            if response.choices[0].message.tool_calls:
-                self.tool_calls = json.dumps(
-                    [
-                        tool_call.model_dump()
-                        for tool_call in response.choices[0].message.tool_calls
-                    ],
-                    indent=2
-                )
-            # Execute each tool call (using the helper function from step 2)
-            for tool_call in response.choices[0].message.tool_calls:
-                function_response = execute_tool_call(tool_call)
-                
-                # Add tool result to messages
-                self.terminal.append(str(function_response))
-                user_messages.append({
-                    "role": "tool",
-                    "tool_call_id": tool_call.id,
-                    "name": tool_call.function.name,
-                    "content": str(function_response)
-                })
-            
-            # Send results back and get final response
-            try:
-                final_response = final_call(user_messages)
-                final_Response = final_response.choices[0].message.content
-
-            except Exception as e:
-                final_Response = f"Initial call again doing its thing, maybe?: {e}"
-
-            user_messages.append({"role": "assistant", "content": final_Response})
-
-            reply = final_Response
-            
-            with open(USER_MEMORY_FILE, "w") as f:
-                json.dump(user_messages, f, indent=2)
-        
-        else:
-            reply = Response
-            # Save model response into memory as assistant message (planning stage)
-
-            user_messages.append({"role": "assistant", "content": Response})
-            with open(USER_MEMORY_FILE, "w") as f:
-                json.dump(user_messages, f, indent=2)
-
-        self.response = reply
+        agent_loop(self, user_messages)
         
         # Exit condition
         if 'bye' in self.prompt.lower():

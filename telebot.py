@@ -71,11 +71,23 @@ async def handle_prompt(update: Update, prompt: str) -> str:
             json.dump(user_messages, f, indent=2)
 
     response = await loop.run_in_executor(None, agent_call, user_messages)
+    if response == "APIError":
+        await update.message.reply_text("No response from Server.")
+        return
 
     Response = response.choices[0].message.content
 
     if response.choices[0].message.tool_calls:
+        tool_calls = json.dumps(
+            [
+                tool_call.model_dump()
+                for tool_call in response.choices[0].message.tool_calls
+            ],
+            indent=2
+        )
         # Execute each tool call (using the helper function from step 2)
+        user_messages.append(response.choices[0].message.model_dump(exclude_none=True))
+            
         for tool_call in response.choices[0].message.tool_calls:
             function_response = await loop.run_in_executor(None, execute_tool_call, tool_call)
             

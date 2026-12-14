@@ -14,6 +14,8 @@ model = Model(
 
 
 class WakeWord():
+    """A class to handle wake word detection using the OpenWakeWord model."""
+    
     def __init__(self, audio_input):
         self.audio_input = audio_input
         self.wake_done = False
@@ -29,7 +31,8 @@ class WakeWord():
     def stop(self):
         self.stop_event.set()
 
-    def passive_wakeword_detection(self): # This will be in a thread in siriApp        
+    def passive_wakeword_detection(self): # This will be in a thread in siriApp
+        """Continuously listen for the wake word and set flags accordingly."""
         try:
             while not self.stop_event.is_set():
                 if self.wake_received:
