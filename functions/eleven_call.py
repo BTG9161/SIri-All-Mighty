@@ -1,7 +1,7 @@
 import os
-from elevenlabs.client import ElevenLabs
 from elevenlabs import save
 from dotenv import load_dotenv
+from elevenlabs.client import ElevenLabs
 
 
 # Load environment variables (API keys, etc.)
@@ -24,5 +24,13 @@ def eleven_call(reply):
         save(audio, "output.mp3")
     
     except Exception as e:
+        err = str(e)
+
+        if "quota_exceeded" in err:
+            return "Error: Quota exceeded for ElevenLabs"
+        
         return f"Error {e} occured"
+
+if __name__=="__main__":
+    eleven_call("WOW, what a great day!")
 

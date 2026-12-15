@@ -1,15 +1,19 @@
+import os
 import time
 
 from queue import Empty
+from dotenv import load_dotenv
 from threading import Event
 from openwakeword.model import Model
 from functions.InputStream import SoundDevice
 
-
+load_dotenv()
 sd = SoundDevice()
 
+DIR = os.getenv("DIR")
+
 model = Model(
-    wakeword_model_paths=["/home/btg/Siri/.venv/lib/python3.12/site-packages/openwakeword/resources/models/alexa_v0.1.onnx"]
+    wakeword_model_paths=[f"{DIR}/.venv/lib/python3.12/site-packages/openwakeword/resources/models/alexa_v0.1.onnx"]
 )
 
 

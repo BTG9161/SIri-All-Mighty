@@ -124,15 +124,19 @@ class SiriInput(TextArea):
             await spinner.remove()
 
             if voice_output:
-                eleven_call(response)
-
-                subprocess.Popen(
-                    [
-                        "mpv",
-                        "--no-terminal",
-                        "output.mp3",
-                    ]
-                )
+                eleven_output = eleven_call(response)
+                if "Error" in eleven_output:
+                    await terminal.mount(spinner)
+                    await self.app.convo_update("voice_output", eleven_output)
+                    await spinner.remove()
+                else:
+                    subprocess.Popen(
+                        [
+                            "mpv",
+                            "--no-terminal",
+                            "output.mp3",
+                        ]
+                    )
 
             self.text = ""
             
