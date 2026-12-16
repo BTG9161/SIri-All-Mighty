@@ -37,6 +37,7 @@ A personal DIY assistant for all your needs, powered by **Groq** and **ElevenLab
 
 ## Requirements
 - `python>=3.12`
+- `zenity` for confirmation popups and password for *elevated commands*
 - `yt-dlp` for downloading songs temporarily.
 - `mpv` for playing songs.
 - This project has only been tested on Arch Linux.
