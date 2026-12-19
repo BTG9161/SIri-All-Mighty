@@ -43,7 +43,7 @@ def agent_loop(self: classmethod, user_messages: list):
             except Exception as e:
                 final_Response = f"Initial call again doing its thing, maybe?: {e}"
 
-            user_messages.append({"role": "assistant", "content": final_Response})
+            user_messages.append({"role": "assistant", "content": final_Response.strip()})
 
             reply = final_Response
         

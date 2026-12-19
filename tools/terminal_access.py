@@ -65,11 +65,12 @@ class TerminalAccess:
                     input=pwd + "\n",
                     capture_output=True,
                     text=True,
+                    shell=True
                 )
             else:
-                result = subprocess.run(cmd.split(), capture_output=True, text=True)
+                result = subprocess.run(shlex.split(cmd), shell=True, capture_output=True, text=True)
         else:
-            result = subprocess.run(cmd.split(), capture_output=True, text=True)
+            result = subprocess.run(shlex.split(cmd), shell=True, capture_output=True, text=True)
 
         if result.returncode == 0:
             return result.stdout.strip()

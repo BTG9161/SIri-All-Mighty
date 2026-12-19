@@ -121,11 +121,12 @@ class SiriInput(TextArea):
             for data in terminal_data:
                 await self.app.terminal_update(data)
 
+            self.text = ""
             await spinner.remove()
 
             if voice_output:
-                eleven_output = eleven_call(response)
-                if "Error" in eleven_output:
+                eleven_output = await asyncio.to_thread(eleven_call, response)
+                if eleven_output and "Error" in eleven_output:
                     await terminal.mount(spinner)
                     await self.app.convo_update("voice_output", eleven_output)
                     await spinner.remove()
@@ -138,7 +139,6 @@ class SiriInput(TextArea):
                         ]
                     )
 
-            self.text = ""
             
         elif event.key == "shift+enter":
             self.insert("\n")
@@ -265,7 +265,7 @@ class SiriApp(App):
             await spinner.remove()
 
             if voice_output:
-                eleven_call(response)
+                await asyncio.to_thread(eleven_call, response)
 
                 subprocess.Popen(
                     [

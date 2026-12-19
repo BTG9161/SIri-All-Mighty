@@ -1,3 +1,4 @@
+# This program prints the json tools in the temrinal.
 import os
 import sys
 import json

@@ -1,4 +1,5 @@
 import os
+from elevenlabs.core import ApiError
 from elevenlabs import save
 from dotenv import load_dotenv
 from elevenlabs.client import ElevenLabs
@@ -6,6 +7,9 @@ from elevenlabs.client import ElevenLabs
 
 # Load environment variables (API keys, etc.)
 load_dotenv()
+
+HACK_CLUB_API_KEY = os.getenv("HACK_CLUB_API_KEY")
+
 
 # Initialize ElevenLabs TTS client
 eleven_client = ElevenLabs(
@@ -24,13 +28,51 @@ def eleven_call(reply):
         save(audio, "output.mp3")
     
     except Exception as e:
-        err = str(e)
+        if isinstance(e, ApiError):
+            if HACK_CLUB_API_KEY:
 
-        if "quota_exceeded" in err:
-            return "Error: Quota exceeded for ElevenLabs"
+                import requests
+
+                def hackclub_TTS(reply):
+                    API_URL = "https://ai.hackclub.com/proxy/v1/replicate/models/minimax/speech-02-turbo/predictions"
+                    headers = {
+                        "Authorization": f"Bearer {HACK_CLUB_API_KEY}",
+                        "Content-Type": "application/json",
+                        "Prefer": "wait"
+                    }
+                    payload = {
+                        "input":{
+                            "text": reply,
+                            "emotion": "calm",
+                            "voice_id": "English_Wiselady",
+                            "language_boost": "English",
+                            "english_normalization": True,
+                            "speed": 1.5
+                        }
+                    }
+
+                    try:
+                        response = requests.post(
+                            API_URL,
+                            headers=headers,
+                            json=payload,
+                            timeout=120
+                        )
+
+                        result = response.json()
+                        audio_url = result["output"]
+                        audio_response = requests.get(audio_url, timeout=60)
+
+                        save(audio_response.content, "output.mp3")
+
+                    except Exception as e:
+                        return f"Error: {e}"
+                
+                hackclub_TTS(reply)
         
-        return f"Error {e} occured"
 
-if __name__=="__main__":
-    eleven_call("WOW, what a great day!")
+if __name__ == "__main__":
+    x = eleven_call("WOW, what a great day!")
+    print (x)
+    print ("this was done")
 

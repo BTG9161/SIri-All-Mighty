@@ -1,19 +1,26 @@
 import os
 import time
+
 from dotenv import load_dotenv
 from functions.tool import tools
+from openrouter import OpenRouter
 from groq import Groq, RateLimitError, APIConnectionError
 
 load_dotenv()
+HACK_CLUB_API_KEY = os.getenv("HACK_CLUB_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 client = Groq(api_key=GROQ_API_KEY)
 
+client = OpenRouter(
+    api_key=HACK_CLUB_API_KEY,
+    server_url="https://ai.hackclub.com/proxy/v1",
+)
 
 def agent_call(messages):
     max_attempts = 5
     for attempt in range(max_attempts): # attempt = 0, 1, 2,...
         try:
-            response = client.chat.completions.create(
+            response = client.chat.send(
                     model="qwen/qwen3.8-27b",
                     messages=messages,
                     tools=tools,
@@ -42,3 +49,11 @@ def final_call(messages):
     
     return response
 
+if __name__=="__main__":
+    response = agent_call([
+        {
+            "role": "user",
+            "content": "How are you!?!"
+        }
+    ])
+    print(response)
