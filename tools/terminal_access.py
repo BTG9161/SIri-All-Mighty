@@ -54,7 +54,7 @@ class TerminalAccess:
             if not self.popup_approval(cmd):
                 return "Denied"
 
-            if 'sudo' in cmd:
+            if re.search(r'\bsudo\b', cmd):
                 pwd = self.popup_password()
 
                 if not pwd:
@@ -65,19 +65,18 @@ class TerminalAccess:
                     input=pwd + "\n",
                     capture_output=True,
                     text=True,
-                    shell=True
                 )
             else:
-                result = subprocess.run(shlex.split(cmd), shell=True, capture_output=True, text=True)
+                result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
         else:
-            result = subprocess.run(shlex.split(cmd), shell=True, capture_output=True, text=True)
+            result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
 
         if result.returncode == 0:
             return result.stdout.strip()
 
-        return "Error"
+        return f"Error: {result.stderr}"
 
 if __name__=="__main__":
     Terminal = TerminalAccess()
-    result = Terminal.run_command("sudo echo hi")
+    result = Terminal.run_command("echo hi && echo wow")
     print(result)

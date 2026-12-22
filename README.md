@@ -90,13 +90,13 @@ uv run telebot.py
 - The releases may be outdated and may not reflect the current state of the project.
 
 ## Agent in Action
-![alt text](image-5.png)
-![alt text](image-4.png)
-![alt text](image-1.png)
-![alt text](image-2.png)
+![alt text](images/image-5.png)
+![alt text](images/image-4.png)
+![alt text](images/image-1.png)
+![alt text](images/image-2.png)
 
 ## Prev Build
 - The previous build includes voice output, which is also present in this build, is in the releases page, but the prev build doesn't have a UI.
 - Siri2-macOS.zip and telebot-macOS.zip are the builds.
 
-![alt text](image-3.png)
+![alt text](images/image-3.png)

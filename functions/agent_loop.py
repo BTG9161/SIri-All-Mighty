@@ -45,7 +45,7 @@ def agent_loop(self: classmethod, user_messages: list):
 
             user_messages.append({"role": "assistant", "content": final_Response.strip()})
 
-            reply = final_Response
+            reply = final_Response.strip()
         
             with open(USER_MEMORY_FILE, "w") as f:
                 json.dump(user_messages, f, indent=2)
@@ -56,4 +56,3 @@ def agent_loop(self: classmethod, user_messages: list):
     self.response = "Maximum tool-calling iterations reached"
 
 
-# Maybe, later, store the session
