@@ -19,8 +19,7 @@ class TerminalAccess:
         """To show a popup for approval to run a DANGEROUS command.
         
         ARGS:
-            cmd: The command to run.
-        """
+            cmd: The command to run."""
         result = subprocess.run([
             "zenity", "--question",
             "--title=Siri Approval",
@@ -48,8 +47,7 @@ class TerminalAccess:
         """To run a command with approval if it is DANGEROUS.
         
         ARGS:
-            cmd: The command to run.
-        """
+            cmd: The command to run."""
         if self.is_DANGEROUS(cmd):
             if not self.popup_approval(cmd):
                 return "Denied"

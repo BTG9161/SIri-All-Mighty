@@ -1,4 +1,7 @@
 # Run this whenever a new tool is created, along with updating execute_tool_call if the function name is changed.
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import json 
 from tools.memory import memory
@@ -8,6 +11,7 @@ from tools.write_file import write_file
 from tools.delete_file import delete_file
 from mcp.server.fastmcp import FastMCP
 from tools.terminal_access import TerminalAccess
+from tools.web_search import Exa_HackClub
 
 
 mcp = FastMCP("terminal")
@@ -18,6 +22,7 @@ mcp.tool()(TerminalAccess.run_command)
 mcp.tool()(memory)
 mcp.tool()(read_file)
 mcp.tool()(Player.play)
+mcp.tool()(Exa_HackClub.ask_web)
 
 tools = []
 tools_string = ""

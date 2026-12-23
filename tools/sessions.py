@@ -11,11 +11,9 @@ SESSIONS = Path(DIR, "sessions").resolve()
 today = datetime.today()
 
 def store_session(session):
-    """
-    This functions is used to store sessions.
+    """This functions is used to store sessions.
     ARGS:
-        session: This is the current session that needs to be stored.
-    """
+        session: This is the current session that needs to be stored."""
     
     cur_session_path = Path(session)
     session_path = Path(f"{SESSIONS}/{today.day}-{today.month}-{today.year} {today.hour}:{today.minute}:{today.second}").resolve()
@@ -37,11 +35,9 @@ def store_session(session):
 
 
 def del_session(session_file):
-    """
-    This function is used to delete session files, which the user asks.
+    """This function is used to delete session files, which the user asks.
     ARGS:
-        session_file: This is the session_file the user asks to delete.
-    """
+        session_file: This is the session_file the user asks to delete."""
     delete_file(session_file, SESSIONS)
 
 

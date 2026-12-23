@@ -5,9 +5,11 @@ from tools.read_file import read_file
 from tools.write_file import write_file
 from tools.delete_file import delete_file
 from tools.terminal_access import TerminalAccess
+from tools.web_search import Exa_HackClub
 
 player = Player()
 terminal = TerminalAccess()
+Exa = Exa_HackClub()
 
 available_functions={"delete_file": delete_file,
                      "write_file": write_file,
@@ -15,6 +17,7 @@ available_functions={"delete_file": delete_file,
                      "memory": memory,
                      "read_file": read_file,
                      "play": player.play,
+                     "ask_web": Exa.ask_web,
 }
 
 def execute_tool_call(tool_call):

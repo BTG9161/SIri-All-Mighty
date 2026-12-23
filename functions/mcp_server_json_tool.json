@@ -58,7 +58,7 @@
     "type": "function",
     "function": {
       "name": "run_command",
-      "description": "To run a command with approval if it is DANGEROUS.\n        \n        ARGS:\n            cmd: The command to run.\n        ",
+      "description": "To run a command with approval if it is DANGEROUS.\n        \n        ARGS:\n            cmd: The command to run.",
       "parameters": {
         "properties": {
           "self": {
@@ -83,7 +83,7 @@
     "type": "function",
     "function": {
       "name": "memory",
-      "description": "\n    To store a piece of memory.\n    ARGS:\n        memory_piece: Piece of memory that needs to be stored.\n        importance: How important is the piece of memory, in a scale of 1 to 10.\n    \n    NOTE: While creating a memory keep in mind that the memory should be in third person perspective, and not in first person.\n    ",
+      "description": "To store a piece of memory.\n    ARGS:\n        memory_piece: Piece of memory that needs to be stored.\n        importance: How important is the piece of memory, in a scale of 1 to 10.\n    \n    NOTE: While creating a memory keep in mind that the memory should be in third person perspective, and not in first person.",
       "parameters": {
         "properties": {
           "memory_piece": {
@@ -150,6 +150,36 @@
           "SONG"
         ],
         "title": "playArguments",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ask_web",
+      "description": "\n        Answers a question using web search.\n        Args:\n            question: The question to ask.\n            citations: Whether to get source URLs with the answer.",
+      "parameters": {
+        "properties": {
+          "self": {
+            "title": "self",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "cite": {
+            "default": false,
+            "title": "Cite",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "self",
+          "question"
+        ],
+        "title": "ask_webArguments",
         "type": "object"
       }
     }

@@ -5,8 +5,7 @@ import subprocess
 
 
 class Player:
-    """This class is used for handling songs using yt-dlp and mpv.
-    """
+    """This class is used for handling songs using yt-dlp and mpv."""
     def __init__(self):
         self.mpv = None
     
