@@ -13,8 +13,7 @@ headers = {
 
 class Exa_HackClub:
     def ask_web(self, question: str, cite: bool = False) -> str:
-        """
-        Answers a question using web search.
+        """Answers a question using web search.
         Args:
             question: The question to ask.
             citations: Whether to get source URLs with the answer."""
@@ -46,11 +45,37 @@ class Exa_HackClub:
             
             return answer
 
-        except Exception as e:
-            return f"HTTPError: {e}"
+        except HTTPError as e:
+            return f"HTTPError"
+
+    def web_contents(self, URL: list):
+        """Fetches clean text, highlights, or an AI summary for URLs you already have.
+        ARGS:
+            """
+        try:
+            response = requests.post(
+                "https://ai.hackclub.com/proxy/v1/exa/contents",
+                headers=headers,
+                json={
+                    "urls": URL,
+                },
+                timeout=60,
+            )
+            
+            response.raise_for_status()
+
+            data = response.json()
+            results = data.get("results", None)
+            text = results[0].get("text", "")
+
+            return text
+
+        except HTTPError:
+            return "HTTPError"
+
 
 if __name__ == "__main__":
     clss = Exa_HackClub()
     while True:
         inpt = input("Input: ")
-        print(clss.ask_web(inpt))
+        print(clss.web_contents(["https://hackclub.com", "https://ai.hackclub.com"]))

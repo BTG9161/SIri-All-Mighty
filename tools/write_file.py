@@ -11,6 +11,7 @@ def write_file(file_path, content, working_directory="") -> str:
     path_wd = Path(working_directory).resolve()
     path_d = Path(path_wd, file_path).resolve()
 
+# REMOVE COMMENTS FOR SANDBOXING
 #    if path_wd not in path_d.parents and path_d != path_wd: # This is for sandboxing
 #        return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
     
