@@ -158,7 +158,7 @@
     "type": "function",
     "function": {
       "name": "ask_web",
-      "description": "\n        Answers a question using web search.\n        Args:\n            question: The question to ask.\n            citations: Whether to get source URLs with the answer.",
+      "description": "Answers a question using web search.\n        Args:\n            question: The question to ask.\n            citations: Whether to get source URLs with the answer.",
       "parameters": {
         "properties": {
           "self": {
@@ -180,6 +180,34 @@
           "question"
         ],
         "title": "ask_webArguments",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "web_contents",
+      "description": "Fetches clean text, highlights, or an AI summary for URLs you already have.\n        ARGS:\n            urls: URLs to retrieve webpage content from.",
+      "parameters": {
+        "properties": {
+          "self": {
+            "title": "self",
+            "type": "string"
+          },
+          "urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Urls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "self",
+          "urls"
+        ],
+        "title": "web_contentsArguments",
         "type": "object"
       }
     }

@@ -18,6 +18,7 @@ available_functions={"delete_file": delete_file,
                      "read_file": read_file,
                      "play": player.play,
                      "ask_web": Exa.ask_web,
+                     "web_contents": Exa.web_contents
 }
 
 def execute_tool_call(tool_call):

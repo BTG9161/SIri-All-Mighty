@@ -23,6 +23,7 @@ mcp.tool()(memory)
 mcp.tool()(read_file)
 mcp.tool()(Player.play)
 mcp.tool()(Exa_HackClub.ask_web)
+mcp.tool()(Exa_HackClub.web_contents)
 
 tools = []
 tools_string = ""

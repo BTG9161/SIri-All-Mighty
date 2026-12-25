@@ -1,5 +1,11 @@
 import os
 import requests
+
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from functions.text_summarizer import summarize
 from requests import HTTPError
 from dotenv import load_dotenv
 
@@ -48,16 +54,16 @@ class Exa_HackClub:
         except HTTPError as e:
             return f"HTTPError"
 
-    def web_contents(self, URL: list):
+    def web_contents(self, urls: list[str]) -> str:
         """Fetches clean text, highlights, or an AI summary for URLs you already have.
         ARGS:
-            """
+            urls: URLs to retrieve webpage content from."""
         try:
             response = requests.post(
                 "https://ai.hackclub.com/proxy/v1/exa/contents",
                 headers=headers,
                 json={
-                    "urls": URL,
+                    "urls": urls,
                 },
                 timeout=60,
             )
@@ -66,9 +72,21 @@ class Exa_HackClub:
 
             data = response.json()
             results = data.get("results", None)
-            text = results[0].get("text", "")
 
-            return text
+            contents = []
+
+            for result in results:
+                title = result.get("title", "Untitled")
+                url = result.get("url", "Unknown WRL")
+                text = result.get("text", "")
+
+                contents.append(
+                    f"#{title}\n"
+                    f"URL: {url}\n\n"
+                    f"{summarize(text)}"
+                )
+
+            return "\n\n---\n\n".join(contents)
 
         except HTTPError:
             return "HTTPError"
@@ -76,6 +94,4 @@ class Exa_HackClub:
 
 if __name__ == "__main__":
     clss = Exa_HackClub()
-    while True:
-        inpt = input("Input: ")
-        print(clss.web_contents(["https://hackclub.com", "https://ai.hackclub.com"]))
+    print(clss.web_contents(["https://hackclub.com", "https://ai.hackclub.com"]))

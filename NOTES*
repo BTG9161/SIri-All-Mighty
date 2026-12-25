@@ -1,0 +1,2 @@
+need to add portaudio as a requirement
+sudo pacman -S --needed base-devel portaudio
