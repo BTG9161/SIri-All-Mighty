@@ -15,15 +15,18 @@ from tools.web_search import Exa_HackClub
 
 
 mcp = FastMCP("terminal")
+terminal = TerminalAccess()
+player = Player()
+Exa = Exa_HackClub()
 
 mcp.tool()(delete_file)
 mcp.tool()(write_file)
-mcp.tool()(TerminalAccess.run_command)
+mcp.tool()(terminal.run_command)
 mcp.tool()(memory)
 mcp.tool()(read_file)
-mcp.tool()(Player.play)
-mcp.tool()(Exa_HackClub.ask_web)
-mcp.tool()(Exa_HackClub.web_contents)
+mcp.tool()(player.play)
+mcp.tool()(Exa.ask_web)
+mcp.tool()(Exa.web_contents)
 
 tools = []
 tools_string = ""
@@ -37,6 +40,11 @@ for tool in mcp._tool_manager.list_tools():
         }
     })
 
-with open("functions/mcp_server_json_tool.json", 'w') as f:
+BASE_DIR = Path(__file__).resolve().parent
+
+with open(BASE_DIR/"mcp_server_json_tool.json", 'w') as f:
     json.dump(tools, f, indent=2)
 
+
+if __name__=="__main__":
+    mcp.run(transport="stdio")

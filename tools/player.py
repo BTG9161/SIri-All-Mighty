@@ -62,7 +62,7 @@ class Player:
 
 if __name__ == "__main__":
     player = Player()
-    player.play("Eye for an Eye John Wick")
+    player.play("The Logical Song by Supertramp")
 
     x = input("Press Enter to stop playing the song...")
     if x == "":

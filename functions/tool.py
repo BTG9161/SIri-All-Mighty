@@ -31,5 +31,12 @@ with open(_resource_path("functions/mcp_server_json_tool.json")) as f:
 
 
 if __name__ == "__main__":
+    from pathlib import Path
+    
+    BASE_DIR = Path(__file__).resolve().parent
+
+    with open(BASE_DIR/"mcp_server_json_tool.json", 'w') as f:
+        json.dump(tools, f, indent=2)
+    
     print (tools)
 

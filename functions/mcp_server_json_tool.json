@@ -61,17 +61,12 @@
       "description": "To run a command with approval if it is DANGEROUS.\n        \n        ARGS:\n            cmd: The command to run.",
       "parameters": {
         "properties": {
-          "self": {
-            "title": "self",
-            "type": "string"
-          },
           "cmd": {
             "title": "Cmd",
             "type": "string"
           }
         },
         "required": [
-          "self",
           "cmd"
         ],
         "title": "run_commandArguments",
@@ -136,17 +131,12 @@
       "description": "To Play a specified song.\n\n        ARGS:\n            SONG: The song to play",
       "parameters": {
         "properties": {
-          "self": {
-            "title": "self",
-            "type": "string"
-          },
           "SONG": {
             "title": "SONG",
             "type": "string"
           }
         },
         "required": [
-          "self",
           "SONG"
         ],
         "title": "playArguments",
@@ -161,10 +151,6 @@
       "description": "Answers a question using web search.\n        Args:\n            question: The question to ask.\n            citations: Whether to get source URLs with the answer.",
       "parameters": {
         "properties": {
-          "self": {
-            "title": "self",
-            "type": "string"
-          },
           "question": {
             "title": "Question",
             "type": "string"
@@ -176,7 +162,6 @@
           }
         },
         "required": [
-          "self",
           "question"
         ],
         "title": "ask_webArguments",
@@ -191,10 +176,6 @@
       "description": "Fetches clean text, highlights, or an AI summary for URLs you already have.\n        ARGS:\n            urls: URLs to retrieve webpage content from.",
       "parameters": {
         "properties": {
-          "self": {
-            "title": "self",
-            "type": "string"
-          },
           "urls": {
             "items": {
               "type": "string"
@@ -204,7 +185,6 @@
           }
         },
         "required": [
-          "self",
           "urls"
         ],
         "title": "web_contentsArguments",
