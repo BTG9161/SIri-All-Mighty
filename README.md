@@ -24,6 +24,7 @@ I was using [OpenClaw](https://openclaw.ai/) but kept running into API rate-limi
 - **Siri** can accept multiline prompts, as well as voice input using passive wakeword detection and one-time voice input.
 - It uses **Groq's** `qwen/qwen3.8-27b` model to generate responses and reason (models like `openai/gpt-oss-120b` don't support parallel tool calling) while **ElevenLabs** is used for generating voice output.
 - **Siri** supports **Wake Word** detection using `openwakeword`. It uses "Alexa" as the wakeword, which will be changed by "Siri" in the next build.
+- **Siri** also supports *web search* including summarizing contents of a website using Exa from [**HackClub**](https://ai.hackclub.com/)
 - It also supports **Multi-Step Tool-Calling** along with support for *elevated commands* like "sudo".
 - Or you could use it from **Telegram**, which also accepts multiline prompts and voice input, but voice output won't be available.
 - **Siri** can also play songs, if you would like. You can pause/play at your will.
@@ -103,6 +104,7 @@ uv run telebot.py
 
 ## Notes
 
+- **Siri** also supports [**HackClub APIs**](https://ai.hackclub.com/keys/)
 - `Siri.py` is not the main file — kept because... why not!?, no real use.
 - You may change Siri.py for your system because I won't.
 - `SETUP/` holds a helper script for finding your **Telegram** chat ID.

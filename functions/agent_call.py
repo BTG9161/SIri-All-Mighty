@@ -55,9 +55,29 @@ def agent_call(messages):
             print(f"Rate Limit Error, retrying in {wait}s (attempt {attempt+1} / {max_attempts})")
             time.sleep(wait)
 
+            
+            return hackclub_agent_call(messages)
+
         except APIConnectionError:
             return "APIError"
 
+        except Exception as e:
+            def hackclub_agent_call(messages):
+                max_attempts = 5
+                for attempt in range(max_attempts):
+                    try:
+                        response = hackclub_client.chat.send(
+                            model="qwen/qwen3.8-27b",
+                            messages=messages,
+                            tools=tools,
+                            temperature=0.3,
+                            tool_choice="auto",
+                            max_completion_tokens=4096,
+                        )
+                        return response
+                    except TooManyRequestsResponseError as e:
+                        if attempt == max_attempts - 1:
+                            raise
 
 def final_call(messages):
     response = client.chat.completions.create(  # We don't need the tools during response because it will always try to
