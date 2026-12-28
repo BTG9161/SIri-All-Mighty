@@ -10,8 +10,7 @@ from dotenv import load_dotenv
 from telefunc import approve
 from telefunc import store_session
 from telefunc.telebot_wrapper import command, handler
-from functions.agent_call import agent_call, final_call
-from functions.execute_tool_call import execute_tool_call
+from functions.agent_loop import agent_loop
 from telegram.ext import(
     ApplicationBuilder,
     ContextTypes,
@@ -41,85 +40,49 @@ def _resource_path(relative_path):
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Bot is up. Send me a message.")
 
-async def handle_prompt(update: Update, prompt: str) -> str:
-    loop = asyncio.get_running_loop()
-
-    if prompt.lower() == "delete" and os.path.exists(USER_MEMORY_FILE):
-        os.remove(USER_MEMORY_FILE)
-        print("Memory file deleted!")
-        await update.message.reply_text("Memory file deleted!")
-        return
-    elif prompt.lower() == "delete" and not os.path.exists(USER_MEMORY_FILE):
-        await update.message.reply_text("You haven't even started...")
-        return
-
-    if os.path.exists(USER_MEMORY_FILE):
-        with open(USER_MEMORY_FILE, "r") as f:
-            user_messages = json.load(f)
-    else:
-        # First run: define system prompts
-        with open(_resource_path("system_prompt.txt")) as f:
-            user_system_prompt = f.read()
-        
-        # Initialize conversation with system prompt
-        user_messages = [
-        {"role": "system", "content": user_system_prompt},
-        ]
+class HandlePrompt():
+    def __init__(self):
+        self.response = None
+        self.terminal = []
+        self.tool_calls = None
     
-    user_messages.append({"role": "user", "content": prompt})
-    with open(USER_MEMORY_FILE, "w") as f:
-            json.dump(user_messages, f, indent=2)
+    async def handle_prompt(self, update: Update, prompt: str) -> str:
+        loop = asyncio.get_running_loop()
 
-    response = await loop.run_in_executor(None, agent_call, user_messages)
-    if response == "APIError":
-        await update.message.reply_text("No response from Server.")
-        return
+        if prompt.lower() == "delete" and os.path.exists(USER_MEMORY_FILE):
+            os.remove(USER_MEMORY_FILE)
+            print("Memory file deleted!")
+            await update.message.reply_text("Memory file deleted!")
+            return
+        elif prompt.lower() == "delete" and not os.path.exists(USER_MEMORY_FILE):
+            await update.message.reply_text("You haven't even started...")
+            return
 
-    Response = response.choices[0].message.content
-
-    if response.choices[0].message.tool_calls:
-        tool_calls = json.dumps(
-            [
-                tool_call.model_dump()
-                for tool_call in response.choices[0].message.tool_calls
-            ],
-            indent=2
-        )
-        # Execute each tool call (using the helper function from step 2)
-        user_messages.append(response.choices[0].message.model_dump(exclude_none=True))
+        if os.path.exists(USER_MEMORY_FILE):
+            with open(USER_MEMORY_FILE, "r") as f:
+                user_messages = json.load(f)
+        else:
+            # First run: define system prompts
+            with open(_resource_path("system_prompt.txt")) as f:
+                user_system_prompt = f.read()
             
-        for tool_call in response.choices[0].message.tool_calls:
-            function_response = await loop.run_in_executor(None, execute_tool_call, tool_call)
-            
-            # Add tool result to messages
-            user_messages.append({
-                "role": "tool",
-                "tool_call_id": tool_call.id,
-                "name": tool_call.function.name,
-                "content": str(function_response)
-            })
-    
-        # Send results back and get final response
-        final_response = await loop.run_in_executor(None, final_call, user_messages)
-        final_Response = final_response.choices[0].message.content
-
-        user_messages.append({"role": "assistant", "content": final_Response})
-
-        reply = final_Response
+            # Initialize conversation with system prompt
+            user_messages = [
+            {"role": "system", "content": user_system_prompt},
+            ]
         
+        user_messages.append({"role": "user", "content": prompt})
         with open(USER_MEMORY_FILE, "w") as f:
-            json.dump(user_messages, f, indent=2)
-    
-    else:
-        reply = Response
-        # Save model response into memory as assistant message (planning stage)
+                json.dump(user_messages, f, indent=2)
 
-        user_messages.append({"role": "assistant", "content": Response})
-        with open(USER_MEMORY_FILE, "w") as f:
-            json.dump(user_messages, f, indent=2)
+        await loop.run_in_executor(None, agent_loop, self, user_messages)
+        if self.response == "APIError":
+            await update.message.reply_text("No response from Server.")
+            return
 
-    await update.message.reply_text(reply)
+        await update.message.reply_text(self.response)
 
+handlePrompt = HandlePrompt()
 
 async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_chat.id not in ALLOWED_CHAT_IDS:
@@ -128,7 +91,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     prompt = update.message.text
     print(f"Got: {prompt}")
     
-    await handle_prompt(update, prompt)
+    await handlePrompt.handle_prompt(update, prompt)
 
 
 async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -147,7 +110,7 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     print(f"Got: {prompt}")
 
-    await handle_prompt(update, prompt)
+    await handlePrompt.handle_prompt(update, prompt)
 
 
 def main():

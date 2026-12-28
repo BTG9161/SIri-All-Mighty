@@ -2,9 +2,9 @@ import os
 import sys
 import json
 
+from datetime import datetime
 from tools.sessions import store_session
 from functions.agent_loop import agent_loop
-from functions.execute_tool_call import execute_tool_call
 from functions.special_prompts import build_system_prompt
 
 
@@ -56,7 +56,11 @@ class handle_prompt():
             {"role": "system", "content": system_prompt},
             ]
         
-        user_messages.append({"role": "user", "content": self.prompt})
+        user_messages.append({
+            "role": "user",
+            "content": self.prompt,
+            "timestamp": datetime.now().astimezone().isoformat(timespec="seconds")
+            })
         with open(USER_MEMORY_FILE, "w") as f:
                 json.dump(user_messages, f, indent=2)
         

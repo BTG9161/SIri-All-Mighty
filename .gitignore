@@ -16,13 +16,14 @@ wheels/
 #Files
 test*
 *.zip
+NOTES*
 *.spec
 *_test*
 output*
 wow.txt
+.config/
 Siri.py
 note.txt
-NOTES*
 voice.ogg
 .DS_Store
 sessions/*

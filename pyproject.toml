@@ -29,6 +29,7 @@ dependencies = [
     "replicate>=1.0.7",
     "yt-dlp>=2026.12.12",
     "transformers>=4.45,<5",
+    "tokenizers>=0.22.2",
 ]
 
 [dependency-groups]

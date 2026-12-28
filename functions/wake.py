@@ -13,7 +13,7 @@ sd = SoundDevice()
 DIR = os.getenv("DIR")
 
 model = Model(
-    wakeword_model_paths=[f"{DIR}/.venv/lib/python3.12/site-packages/openwakeword/resources/models/alexa_v0.1.onnx"]
+    wakeword_model_paths=[f"voice_models/alexa_v0.1.onnx"]
 )
 
 

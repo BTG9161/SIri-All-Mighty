@@ -49,8 +49,12 @@ def agent_call(messages):
                         except TooManyRequestsResponseError as e:
                             if attempt == max_attempts - 1:
                                 raise
+                            wait = getattr(e, "retry_after", None) or 15
+                            print(f"Rate Limit Error, retrying in {wait}s (attempt {attempt+1} / {max_attempts})")
+                            time.sleep(wait)
+                
                 return hackclub_agent_call(messages)
-                    
+            
             wait = getattr(e, "retry_after", None) or 15
             print(f"Rate Limit Error, retrying in {wait}s (attempt {attempt+1} / {max_attempts})")
             time.sleep(wait)
@@ -78,6 +82,10 @@ def agent_call(messages):
                     except TooManyRequestsResponseError as e:
                         if attempt == max_attempts - 1:
                             raise
+                        wait = getattr(e, "retry_after", None) or 15
+                        print(f"Rate Limit Error, retrying in {wait}s (attempt {attempt+1} / {max_attempts})")
+                        time.sleep(wait)
+            return hackclub_agent_call(messages)
 
 def final_call(messages):
     response = client.chat.completions.create(  # We don't need the tools during response because it will always try to
