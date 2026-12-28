@@ -94,4 +94,5 @@ class Exa_HackClub:
 
 if __name__ == "__main__":
     clss = Exa_HackClub()
+    print(clss.ask_web("What is omarchy?"))
     print(clss.web_contents(["https://hackclub.com", "https://ai.hackclub.com"]))

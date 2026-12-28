@@ -28,8 +28,7 @@ def agent_loop(self: classmethod, user_messages: list):
                 function_response = execute_tool_call(tool_call)
                 
                 # Add tool result to messages and send results back, if required
-                if self.terminal:
-                    self.terminal.append(str(function_response))
+                self.terminal.append(str(function_response))
                 user_messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.id,
