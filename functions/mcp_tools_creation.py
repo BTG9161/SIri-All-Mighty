@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import json 
-from tools.memory import memory
+from tools.memory import memory, delete_memory
 from tools.player import Player
 from tools.read_file import read_file
 from tools.write_file import write_file
@@ -27,6 +27,7 @@ mcp.tool()(read_file)
 mcp.tool()(player.play)
 mcp.tool()(Exa.ask_web)
 mcp.tool()(Exa.web_contents)
+mcp.tool()(delete_memory)
 
 tools = []
 tools_string = ""

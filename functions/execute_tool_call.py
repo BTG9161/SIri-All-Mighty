@@ -1,6 +1,6 @@
 import json
 from tools.player import Player
-from tools.memory import memory
+from tools.memory import memory, delete_memory
 from tools.read_file import read_file
 from tools.write_file import write_file
 from tools.delete_file import delete_file
@@ -18,7 +18,8 @@ available_functions={"delete_file": delete_file,
                      "read_file": read_file,
                      "play": player.play,
                      "ask_web": Exa.ask_web,
-                     "web_contents": Exa.web_contents
+                     "web_contents": Exa.web_contents,
+                     "delete_memory": delete_memory,
 }
 
 def execute_tool_call(tool_call):
