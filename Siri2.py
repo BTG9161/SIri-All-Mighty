@@ -68,6 +68,8 @@ class handle_prompt():
         
         # Exit condition
         if 'bye' in self.prompt.lower():
+            if os.path.exists("SessionContext.pkl"):
+                os.remove("SessionContext.pkl")
             store_session(USER_MEMORY_FILE)
 
         

@@ -1,6 +1,8 @@
 # The code in multiline string is for debugging purposes, and it is not used for normal operation.
 # It prints all the active threads and their stack traces when the program exits.
 
+import os
+import pickle
 import asyncio
 import subprocess
 """
@@ -8,15 +10,16 @@ import threading
 import sys
 import traceback
 """
+from pathlib import Path
 from queue import Queue
 from textual import work
 from functions.STT import STT
-from Siri2 import handle_prompt
 from functions.wake import WakeWord
 from textual.app import App, ComposeResult
 from functions.InputStream import SoundDevice
 from functions.eleven_call import eleven_call
 from functions.execute_tool_call import player
+from Siri2 import handle_prompt, USER_MEMORY_FILE
 from textual.containers import ScrollableContainer, Horizontal
 from textual.widgets import Static, Markdown, TextArea, Button
 
@@ -24,7 +27,10 @@ from textual.widgets import Static, Markdown, TextArea, Button
 audio_input = SoundDevice()
 wakeword = WakeWord(audio_input)
 
-input_queue = Queue()
+session_queue = Queue()
+use_session_queue = Queue()
+
+USER_MEMORY_FILE = Path(USER_MEMORY_FILE).resolve()
 
 voice_output = False
 voice_convo = False
@@ -68,19 +74,18 @@ class Spinner(Static):
 
 class SiriInput(TextArea):
     async def on_key(self, event):
-        global voice_prompt, prompt, voice_output
-
-        prompt = ""
+        global voice_prompt, voice_output
+        from pathlib import Path
 
         terminal = self.app.query_one("#terminal", ScrollableContainer)
         spinner = Spinner()
 
-        input_queue.put(self.text)
-        while not input_queue.empty():
-            prompt += input_queue.get()
+        
 
+        prompt = self.text
 
         if event.key == "enter":
+            session_queue.put(prompt)
             event.prevent_default() 
 
             text_prompt = self.text
@@ -111,6 +116,7 @@ class SiriInput(TextArea):
                 handler = worker.result
 
             response = handler.response
+            self.text = ""
 
             if handler.terminal == None:
                 terminal_data = ""
@@ -121,7 +127,8 @@ class SiriInput(TextArea):
             for data in terminal_data:
                 await self.app.terminal_update(data)
 
-            self.text = ""
+
+            session_queue.put(response)
             await spinner.remove()
 
             if voice_output:
@@ -291,6 +298,7 @@ class SiriApp(App):
     async def terminal_update(self, terminal_data):
         terminal = self.query_one("#terminal", ScrollableContainer)
         await terminal.mount(Markdown(terminal_data + "\n", classes="terminal"))
+        terminal.scroll_end(animate=True)
 
     # When we run the SiriApp, it first reads the CSS as a set of rules and then creates the container according to the rules
     CSS = """
@@ -354,10 +362,26 @@ class SiriApp(App):
             yield Voice_Acivation_Button(label="Toggle Voice", id="Voice_Output")
             yield Voice_Convo(label="Voice Convo", id="Voice_Convo")
 
+    async def on_mount(self):
+        if os.path.exists("SessionContext.pkl"):
+            with open("SessionContext.pkl", 'rb') as file:
+                session_list = pickle.load(file)
+                for session in session_list:
+                    session_queue.put(session)
+                    use_session_queue.put(session)
+
+        while not use_session_queue.empty():
+            prompt = use_session_queue.get_nowait()
+            response = use_session_queue.get_nowait()
+
+            await self.convo_update(prompt, response)
+
     def action_quit(self):
         self.workers.cancel_all()
         wakeword.stop()
         audio_input.stop()
+        with open("SessionContext.pkl", 'wb') as file:
+            pickle.dump(list(session_queue.queue), file)
         self.exit()
 
 if __name__ == "__main__":
